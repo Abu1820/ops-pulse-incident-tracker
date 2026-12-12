@@ -199,6 +199,7 @@ describe('OpsPulse API integration tests', () => {
     expect(metricsRes.status).toBe(200);
     expect(metricsRes.body.metrics.totalIncidents).toBe(1);
     expect(metricsRes.body.metrics.criticalOpen).toBe(1);
+    expect(metricsRes.body.metrics.highPriorityOpen).toBe(1);
     expect(metricsRes.body.metrics.runbookCoveragePct).toBe(100);
 
     // Deleting runbook unlinks it from the incident

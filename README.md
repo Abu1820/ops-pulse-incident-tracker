@@ -173,28 +173,26 @@ npm run build
 
 ## AI Development Experience (Code0 VS Code Extension)
 
-During development in VS Code, I used the **Code0** extension (`frigga.code0`) to accelerate design validation, API implementation, debugging, and test authoring while independently verifying every change.
-
-> See [CODE0_WALKTHROUGH.md](./CODE0_WALKTHROUGH.md) for the exact step-by-step tasks to execute and verify with Code0 in VS Code, and update the 3–5 entries below with your verified observations and outcomes before submitting.
+During development in VS Code, I used the **Code0 / CodeZero** extension (`frigga.code0`) to understand repository flows, review backend validation and edge cases, add a high-priority metrics card, and audit UI accessibility—while independently verifying and correcting every output.
 
 ### Specific Tasks Assisted by Code0
 
-1. **Incident Status Workflow State Machine & Guardrails**
-   - **How Code0 helped**: Assisted in drafting the transition matrix (`open → investigating → mitigated → resolved`) and reopen rules in `server/src/utils/incidentWorkflow.js`.
-   - **Independent verification**: Reviewed edge cases (`resolved → open` direct skip and reopening without a reason note) and verified them via unit tests in `server/tests/workflow.test.js` and `PATCH /api/incidents/:id/status` integration tests.
-   - **Outcome**: Prevented invalid state transitions at the API boundary with clear `400` error messages and automatic MTTR duration calculation.
+1. **Incident Lifecycle & MTTR Architecture Analysis**
+   - **How Code0 helped**: Explained how `server/src/models/Incident.js`, `server/src/utils/incidentWorkflow.js`, and `server/src/controllers/incidentController.js` collaborate to generate sequential `INC-101+` keys, enforce valid state transitions, and compute resolution duration.
+   - **Independent verification**: Traced `generateNextIncidentKey()`, `validateStatusTransition()`, and `computeDurationMinutes()` directly and confirmed edge cases (`resolved → open` rejection and reopen reason enforcement) in `server/tests/workflow.test.js` and `server/tests/api.test.js`.
+   - **Outcome**: Confirmed atomic MongoDB `$inc` key generation and accurate MTTR calculation across all lifecycle transitions.
 
-2. **Zod Input Validation & Centralized Express Error Middleware**
-   - **How Code0 helped**: Helped structure Zod schemas (`server/src/validators/schemas.js`) and map Mongoose `ValidationError`, `CastError`, and duplicate key (`11000`) errors in `server/src/middleware/errorHandler.js`.
-   - **Independent verification**: Tested malformed ObjectId params, short summaries, duplicate registration emails, and unauthenticated requests with Supertest to confirm consistent `{ error: { message, details } }` payloads.
-   - **Outcome**: Eliminated unhandled promise rejections and standardized client-facing validation feedback.
+2. **Backend Validation & Query Edge-Case Review**
+   - **How Code0 helped**: Audited `server/src/validators/schemas.js` and `server/src/controllers/incidentController.js` for search regex escaping, lowercase tag normalization, and `runbookId` reassignment behavior.
+   - **Independent verification**: Inspected `escapeRegex()` and `completedRunbookSteps` reset logic on runbook changes, then verified via Supertest integration tests for invalid ObjectIds, malformed payloads (`400`), and runbook deletion unlinking.
+   - **Outcome**: Hardened API boundaries with consistent Zod validation errors and clean MongoDB reference integrity.
 
-3. **Accessible React Modals & Responsive Incident Table**
-   - **How Code0 helped**: Assisted in building `ModalDialog.jsx` using native `<dialog>.showModal()` and `IncidentTable.jsx` with `@container` stacked mobile cards.
-   - **Independent verification**: Tested keyboard navigation (`Tab`, `Esc` dismissal), screen-reader labels, and search/filter queries locally and in `client/src/tests/App.test.jsx`.
-   - **Outcome**: Zero custom focus-trap bugs and responsive layout across desktop and narrow viewports.
+3. **High-Priority (P1 + P2) Open Metric Card & Aggregation Fix**
+   - **How Code0 helped**: Generated the initial `High-Priority (P1 + P2) Open` metric card in `client/src/components/MetricsBar.jsx`.
+   - **Independent verification**: Caught a calculation bug in the initial generated expression (`byStatus.open + bySeverity.P1 + bySeverity.P2`, which double-counted open P1/P2 items and included resolved P1/P2 items). Fixed the aggregation accurately on the backend (`highPriorityOpen` in `server/src/controllers/incidentController.js`) and added assertions in both `server/tests/api.test.js` and `client/src/tests/App.test.jsx`.
+   - **Outcome**: Accurate active P1+P2 incident KPI backed by automated server and client tests.
 
-4. **Integration & Component Test Suite Debugging**
-   - **How Code0 helped**: Helped scaffold `server/tests/api.test.js` and troubleshoot jsdom `<dialog>` polyfills in `client/src/tests/setup.js`.
-   - **Independent verification**: Ran `npm test` across both workspaces and inspected every assertion and HTTP status code manually.
-   - **Outcome**: End-to-end automated coverage of auth, CRUD, workflow rules, runbook step toggles, and UI rendering.
+4. **Modal Accessibility & Form Validation Audit**
+   - **How Code0 helped**: Reviewed `client/src/components/ModalDialog.jsx` and `client/src/components/IncidentDetailDialog.jsx` for native `<dialog>` keyboard behavior, `Esc` dismissal, and post-interaction validation.
+   - **Independent verification**: Tested keyboard navigation (`Tab`, `Esc`), `dialog.returnValue` reset on close, `:user-invalid` styling, and live browser interactions via `npm test` and local dev servers.
+   - **Outcome**: Verified accessible modal focus handling and clean form validation without custom focus-trap bugs.

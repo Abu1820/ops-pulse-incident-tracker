@@ -22,6 +22,14 @@ export function MetricsBar({ metrics }) {
       </article>
 
       <article className="metric-card">
+        <span className="metric-label">High-Priority (P1 + P2) Open</span>
+        <strong className="metric-value">
+          {metrics.highPriorityOpen ?? metrics.criticalOpen ?? 0}
+        </strong>
+        <span className="metric-foot">Active incidents at P1 or P2 severity</span>
+      </article>
+
+      <article className="metric-card">
         <span className="metric-label">Average MTTR</span>
         <strong className="metric-value">{formatDuration(metrics.avgMttrMinutes)}</strong>
         <span className="metric-foot">{metrics.resolvedIncidents} resolved incidents</span>

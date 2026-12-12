@@ -26,6 +26,7 @@ const mockMetrics = {
   totalIncidents: 1,
   activeIncidents: 1,
   criticalOpen: 1,
+  highPriorityOpen: 1,
   resolvedIncidents: 0,
   avgMttrMinutes: null,
   runbookCoveragePct: 100,
@@ -93,6 +94,7 @@ describe('OpsPulse App UI', () => {
 
     expect(await screen.findByText('Ingress 502 spike')).toBeInTheDocument();
     expect(screen.getByText('INC-101')).toBeInTheDocument();
+    expect(screen.getByText('High-Priority (P1 + P2) Open')).toBeInTheDocument();
     expect(screen.getByText('100%')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /runbooks/i }));

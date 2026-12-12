@@ -24,6 +24,7 @@ export const getIncidentMetrics = asyncHandler(async (_req, res) => {
 
   let activeIncidents = 0;
   let criticalOpen = 0;
+  let highPriorityOpen = 0;
   let withRunbook = 0;
   let totalMttr = 0;
   let resolvedWithDuration = 0;
@@ -36,6 +37,7 @@ export const getIncidentMetrics = asyncHandler(async (_req, res) => {
     if (item.status !== 'resolved') {
       activeIncidents += 1;
       if (item.severity === 'P1') criticalOpen += 1;
+      if (item.severity === 'P1' || item.severity === 'P2') highPriorityOpen += 1;
     } else if (typeof item.durationMinutes === 'number') {
       totalMttr += item.durationMinutes;
       resolvedWithDuration += 1;
@@ -57,6 +59,7 @@ export const getIncidentMetrics = asyncHandler(async (_req, res) => {
       totalIncidents,
       activeIncidents,
       criticalOpen,
+      highPriorityOpen,
       resolvedIncidents: byStatus.resolved,
       avgMttrMinutes,
       runbookCoveragePct,
